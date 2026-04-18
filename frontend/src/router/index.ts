@@ -69,6 +69,18 @@ const router = createRouter({
           component: () => import('@/views/AiView.vue'),
           meta: { title: 'AI 助手', icon: 'Cpu' },
         },
+        {
+          path: 'admin/users',
+          name: 'UserManagement',
+          component: () => import('@/views/UserManagementView.vue'),
+          meta: { title: '用户管理', icon: 'User', adminOnly: true },
+        },
+        {
+          path: 'admin/config',
+          name: 'SystemConfig',
+          component: () => import('@/views/SystemConfigView.vue'),
+          meta: { title: '系统配置', icon: 'Setting', adminOnly: true },
+        },
       ],
     },
   ],
@@ -79,6 +91,8 @@ router.beforeEach((to, from, next) => {
   const userStore = useUserStore()
   if (!to.meta.public && !userStore.isLoggedIn()) {
     next('/login')
+  } else if (to.meta.adminOnly && userStore.user?.role !== 'ADMIN') {
+    next('/')
   } else {
     next()
   }

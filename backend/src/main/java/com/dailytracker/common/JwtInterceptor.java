@@ -17,6 +17,7 @@ public class JwtInterceptor implements HandlerInterceptor {
             Long userId = JwtUtils.getUserId(token);
             if (userId != null) {
                 UserContext.setUserId(userId);
+                UserContext.setRole(JwtUtils.getRole(token));
                 return true;
             }
         }

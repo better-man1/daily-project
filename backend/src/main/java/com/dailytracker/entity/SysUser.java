@@ -18,6 +18,8 @@ public class SysUser {
     
     private String avatar;
     
+    private String role;
+    
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
     

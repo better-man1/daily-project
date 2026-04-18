@@ -19,6 +19,7 @@ import java.util.Map;
 public class AuthController {
 
     private final SysUserService userService;
+    private final com.dailytracker.service.SysConfigService configService;
 
     @PostMapping("/login")
     public Result<Map<String, Object>> login(@RequestBody Map<String, String> body) {
@@ -26,7 +27,7 @@ public class AuthController {
         String password = body.get("password");
         SysUser user = userService.login(username, password);
         
-        String token = JwtUtils.createToken(user.getId());
+        String token = JwtUtils.createToken(user.getId(), user.getRole());
         
         Map<String, Object> res = new HashMap<>();
         res.put("token", token);
@@ -36,6 +37,10 @@ public class AuthController {
 
     @PostMapping("/register")
     public Result<SysUser> register(@RequestBody SysUser user) {
+        String allowReg = configService.getValue("allow_registration");
+        if (!"true".equalsIgnoreCase(allowReg)) {
+            throw new com.dailytracker.common.BusinessException("系统已关闭注册功能");
+        }
         return Result.success(userService.register(user));
     }
 }
